@@ -1,0 +1,22 @@
+version: "3.9"
+
+services:
+  techdoc-rag:
+    build: .
+    container_name: techdoc-rag
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./knowledge_base/chroma_db:/app/knowledge_base/chroma_db
+      - ./knowledge_base/documents:/app/knowledge_base/documents:ro
+      - ./.env:/app/.env:ro
+    environment:
+      - YANDEX_API_KEY=${YANDEX_API_KEY}
+      - YANDEX_FOLDER_ID=${YANDEX_FOLDER_ID}
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
